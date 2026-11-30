@@ -105,7 +105,7 @@ a { color: inherit; }
   letter-spacing: .22em; font-size: .78rem; padding: 6px 0; font-weight: 400;
 }
 /* Na desktopie menu leży na „matowym szkle”, żeby było czytelne na tle zwisających kwiatów */
-@media (min-width: 721px) {
+@media (min-width: 1001px) {
   .nav {
     padding: 9px 26px; border-radius: 999px;
     background: color-mix(in srgb, var(--paper) 72%, transparent);
@@ -129,11 +129,15 @@ a { color: inherit; }
 .nav-toggle[aria-expanded="true"] span:first-child { transform: translateY(4px) rotate(45deg); }
 .nav-toggle[aria-expanded="true"] span:last-child { transform: translateY(-4px) rotate(-45deg); }
 
+/* Telefon: krótszy przycisk Spotify */
 @media (max-width: 720px) {
-  .header-actions { gap: 6px; }
   .spotify-btn { padding: 8px 14px 8px 9px; gap: 8px; letter-spacing: .16em; }
   .spotify-btn svg { width: 18px; height: 18px; }
   .spotify-label .long { display: none; }
+}
+/* Telefon i tablet: menu chowa się pod przyciskiem z kreskami */
+@media (max-width: 1000px) {
+  .header-actions { gap: 6px; }
   .nav-toggle { display: block; }
   .brand { opacity: 1; }
   .nav {
@@ -276,6 +280,58 @@ h2 {
   .event-date { width: 66px; height: 66px; }
   .event-day { font-size: 1.5rem; }
 }
+
+/* Oferta */
+.offers {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(16px, 2.4vw, 28px);
+  max-width: 920px; margin: 12px auto 0; text-align: left;
+}
+@media (max-width: 760px) { .offers { grid-template-columns: 1fr; max-width: 460px; } }
+.offer {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: clamp(28px, 4vw, 40px) clamp(20px, 3vw, 36px) clamp(24px, 3vw, 32px);
+  border-radius: 26px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-light) 65%, transparent);
+}
+.offer-icon {
+  position: relative; width: 96px; height: 96px; border-radius: 50%; margin-bottom: 20px;
+  display: grid; place-items: center; border: 1px solid var(--ink); color: var(--ink);
+}
+.offer-icon::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 1px solid var(--line); }
+.offer-icon svg { width: 64px; height: 64px; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; }
+.offer-icon svg .back { opacity: .45; }
+.offer-module {
+  margin: 0 0 6px; font: 400 .72rem/1 var(--font-sans); text-transform: uppercase; letter-spacing: .28em; color: var(--ink-soft);
+}
+.offer-title { margin: 0 0 22px; font: italic 400 1.7rem/1.2 var(--font-serif); }
+.offer-body { width: 100%; flex: 1; }
+.offer-lineup, .offer-extra { list-style: none; padding: 0; margin: 0; }
+.offer-lineup li {
+  display: flex; flex-direction: column; gap: 2px; padding: 9px 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.offer-lineup li:first-child { border-top: 0; }
+.offer-lineup .who { font: italic 400 1.15rem/1.3 var(--font-serif); color: var(--ink); }
+.offer-lineup .what { font-size: .82rem; letter-spacing: .04em; color: var(--ink-soft); }
+.offer-extra {
+  margin-top: 14px; padding: 14px 0 0; border-top: 1px dashed var(--line);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.offer-extra li { font: italic 400 1.2rem/1.3 var(--font-serif); color: var(--ink); }
+.offer-extra .plus { display: inline-block; width: 1.1em; font-style: normal; color: var(--rose); }
+.offer-foot { width: 100%; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.offer-note {
+  margin: 0 0 10px; font: 400 .72rem/1.6 var(--font-sans); text-transform: uppercase; letter-spacing: .16em; color: var(--ink-soft);
+}
+.offer-price { margin: 0 0 18px; font: 400 2.2rem/1.1 var(--font-serif); color: var(--ink); }
+.offer-price span { font: 400 .8rem/1 var(--font-sans); text-transform: uppercase; letter-spacing: .2em; color: var(--ink-soft); }
+.offer-cta {
+  display: inline-block; padding: 12px 22px; border-radius: 999px; text-decoration: none;
+  border: 1px solid var(--ink); color: var(--ink);
+  font: 400 .72rem/1 var(--font-sans); text-transform: uppercase; letter-spacing: .2em;
+  transition: background .35s var(--ease), color .35s var(--ease);
+}
+.offer-cta:hover, .offer-cta:focus-visible { background: var(--ink); color: var(--paper-light); }
 
 /* Kontakt */
 .contact {
