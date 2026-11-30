@@ -100,7 +100,10 @@
     const len = rand(Math.max(maxLen * 0.4, 40), Math.max(maxLen, 60));
     return {
       x, plant: KzmFlowers.hanging(len), baked: null, dpr,
-      amp: rand(0.025, 0.055), freq: rand(0.3, 0.6), phase: rand(0, Math.PI * 2),
+      // wyraźniejsze bujanie; długie gałązki wolniej i delikatniej, krótkie żywiej
+      amp: rand(0.06, 0.1) * Math.min(1.3, Math.max(0.65, 130 / len)),
+      freq: rand(0.4, 0.6) * Math.min(1.25, Math.max(0.7, Math.sqrt(160 / len))),
+      phase: rand(0, Math.PI * 2),
       // sprężyste wahnięcie przy „wyrastaniu”, które powoli wygasa
       kick: rand(0.07, 0.13) * (Math.random() < 0.5 ? -1 : 1), kickFreq: rand(3.6, 4.8),
       push: 0, delay: rand(0, 1.6), len,
@@ -139,9 +142,11 @@
     const age = t - sp.delay;
     const p = reduceMotion ? 1 : age / GROW;
     if (p <= 0) return;
-    const gust = Math.sin(t * 0.23 + sp.x * 0.004) * Math.sin(t * 0.11) * 0.035;
+    // fala wiatru przechodząca przez łąkę od lewej do prawej + rzadsze mocniejsze powiewy
+    const wave = Math.sin(t * 0.55 - sp.x * 0.005) * 0.045;
+    const gust = Math.sin(t * 0.23 + sp.x * 0.004) * Math.max(0, Math.sin(t * 0.13)) * 0.06;
     const settle = Math.exp(-age * 1.1) * Math.sin(age * sp.kickFreq) * sp.kick;
-    const angle = reduceMotion ? 0 : Math.sin(t * sp.freq + sp.phase) * sp.amp * Math.min(1, age / 2) + gust + settle + sp.push;
+    const angle = reduceMotion ? 0 : (Math.sin(t * sp.freq + sp.phase) * sp.amp + wave) * Math.min(1, age / 2) + gust + settle + sp.push;
     mctx.save();
     mctx.translate(sp.x, -2);
     mctx.rotate(-angle);
