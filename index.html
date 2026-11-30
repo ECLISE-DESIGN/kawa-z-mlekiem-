@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kawa z mlekiem</title>
+  <meta name="description" content="Kawa z mlekiem">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Josefin+Sans:wght@200;300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Przejdź do treści</a>
+
+  <!-- Spadające płatki (dekoracja) -->
+  <canvas id="petals" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#start">Kawa z mlekiem</a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="Otwórz menu">
+        <span></span><span></span>
+      </button>
+      <nav id="nav" class="nav" aria-label="Główna nawigacja">
+        <a href="#o-nas">O nas</a>
+        <a href="#galeria">Galeria</a>
+        <a href="#wydarzenia">Wydarzenia</a>
+        <a href="#kontakt">Kontakt</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- START -->
+    <section class="hero" id="start">
+      <div class="hero-logo">
+        <svg class="rings" viewBox="0 0 400 400" aria-hidden="true">
+          <circle cx="200" cy="200" r="190" />
+          <circle cx="200" cy="200" r="184" />
+        </svg>
+        <img src="assets/logo.webp" alt="Kawa z mlekiem — logo" width="655" height="652">
+      </div>
+      <p class="hero-tagline">Wkrótce więcej</p>
+      <a class="scroll-hint" href="#o-nas" aria-label="Przewiń w dół"><span></span></a>
+    </section>
+
+    <!-- O NAS -->
+    <section class="section" id="o-nas">
+      <div class="container narrow reveal">
+        <div class="sprig" aria-hidden="true"></div>
+        <h2>O nas</h2>
+        <p class="placeholder">Treść pojawi się wkrótce.</p>
+      </div>
+    </section>
+
+    <!-- GALERIA -->
+    <section class="section" id="galeria">
+      <div class="container reveal">
+        <div class="sprig" aria-hidden="true"></div>
+        <h2>Galeria</h2>
+        <div class="gallery">
+          <figure class="frame"></figure>
+          <figure class="frame"></figure>
+          <figure class="frame"></figure>
+        </div>
+        <p class="placeholder">Zdjęcia pojawią się wkrótce.</p>
+      </div>
+    </section>
+
+    <!-- WYDARZENIA -->
+    <section class="section" id="wydarzenia">
+      <div class="container narrow reveal">
+        <div class="sprig" aria-hidden="true"></div>
+        <h2>Wydarzenia</h2>
+        <p class="placeholder">Treść pojawi się wkrótce.</p>
+      </div>
+    </section>
+
+    <!-- KONTAKT -->
+    <section class="section" id="kontakt">
+      <div class="container narrow reveal">
+        <div class="sprig" aria-hidden="true"></div>
+        <h2>Kontakt</h2>
+        <p class="placeholder">Treść pojawi się wkrótce.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <span id="year">2026</span> Kawa z mlekiem</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
