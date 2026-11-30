@@ -150,23 +150,31 @@ a { color: inherit; }
   .tagline-names .dash { display: none; }
 }
 
+/* Wskaźnik „przewiń” — w normalnym układzie pod imionami, więc nigdy nie nachodzi na tekst */
 .scroll-hint {
-  position: absolute; bottom: 28px; left: 50%; width: 1px; height: 56px; margin-left: -.5px;
-  overflow: hidden; opacity: 0; animation: fade 1s ease 2.8s forwards;
+  margin-top: 36px; width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--ink);
+  border: 1px solid var(--ink); position: relative; z-index: 1;
+  opacity: 0; animation: fade 1s ease 3s forwards;
+  transition: background .4s var(--ease), color .4s var(--ease);
 }
-.scroll-hint span {
-  position: absolute; inset: 0; background: var(--ink);
-  animation: scroll-line 2.4s var(--ease) infinite;
+/* drugi, cieńszy okrąg — jak podwójna obwódka logo */
+.scroll-hint::before {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  border: 1px solid var(--line);
 }
+.scroll-hint svg {
+  width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.4;
+  stroke-linecap: round; stroke-linejoin: round;
+  animation: hint-bob 2.2s ease-in-out infinite;
+}
+.scroll-hint:hover { background: var(--ink); color: var(--paper-light); }
+@keyframes hint-bob { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(3px); } }
 
 @keyframes logo-in { to { opacity: 1; transform: none; } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes fade { to { opacity: 1; } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes scroll-line {
-  0% { transform: translateY(-100%); }
-  60%, 100% { transform: translateY(100%); }
-}
 
 /* Sekcje */
 .section { padding: clamp(80px, 12vw, 150px) 0; text-align: center; position: relative; z-index: 2; }
