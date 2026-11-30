@@ -38,22 +38,43 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       plan.render(ctx, p);
     };
-    return { el, cv, draw, started: false };
+    return { el, cv, draw, raf: 0, shown: false };
   });
 
+  // Gałązka rysuje się od nowa za każdym razem, gdy wraca na ekran (w dół i w górę)
   const playBranch = (b) => {
-    if (b.started) return;
-    b.started = true;
+    cancelAnimationFrame(b.raf);
+    b.cv.classList.remove("swaying");
     if (reduceMotion) { b.draw(1); return; }
-    const DUR = 2600, t0 = performance.now() + 250;
+    const DUR = 2600, t0 = performance.now() + 200;
+    b.draw(0);
     const step = (now) => {
       const p = Math.max(0, (now - t0) / DUR);
       b.draw(Math.min(p, 1));
-      if (p < 1) requestAnimationFrame(step);
+      if (p < 1) b.raf = requestAnimationFrame(step);
       else b.cv.classList.add("swaying");
     };
-    requestAnimationFrame(step);
+    b.raf = requestAnimationFrame(step);
   };
+  const resetBranch = (b) => {
+    cancelAnimationFrame(b.raf);
+    b.cv.classList.remove("swaying");
+    b.draw(0);
+  };
+
+  if ("IntersectionObserver" in window && !reduceMotion) {
+    const bo = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        const b = branches.find((x) => x.el === en.target);
+        if (!b) return;
+        if (en.intersectionRatio >= 0.6 && !b.shown) { b.shown = true; playBranch(b); }
+        else if (!en.isIntersecting && b.shown) { b.shown = false; resetBranch(b); }   // całkiem poza ekranem
+      });
+    }, { threshold: [0, 0.6] });
+    branches.forEach((b) => bo.observe(b.el));
+  } else {
+    branches.forEach(playBranch);
+  }
 
   /* ---------- Pojawianie się sekcji ---------- */
   const reveals = document.querySelectorAll(".reveal");
@@ -63,14 +84,11 @@
         if (!en.isIntersecting) return;
         en.target.classList.add("visible");
         io.unobserve(en.target);
-        const b = branches.find((x) => en.target.contains(x.el));
-        if (b) playBranch(b);
       });
     }, { threshold: 0.25 });
     reveals.forEach((el) => io.observe(el));
   } else {
     reveals.forEach((el) => el.classList.add("visible"));
-    branches.forEach(playBranch);
   }
 
   /* ---------- Wydarzenia: ukrywanie minionych + „Dodaj do kalendarza” ---------- */
