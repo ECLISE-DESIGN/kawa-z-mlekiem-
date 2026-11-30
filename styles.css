@@ -65,10 +65,12 @@ a { color: inherit; }
 }
 .header-inner { height: 68px; display: flex; align-items: center; justify-content: space-between; }
 .brand {
-  text-decoration: none; text-transform: uppercase; letter-spacing: .28em;
-  font-weight: 300; font-size: .9rem;
+  display: block; line-height: 0;
   opacity: 0; transition: opacity .6s var(--ease);
 }
+/* napis obrysowany 1:1 z logo (assets/wordmark.svg) */
+.brand img { width: 170px; height: auto; }
+@media (max-width: 380px) { .brand img { width: 150px; } }
 .site-header.scrolled .brand { opacity: 1; }
 
 .nav { display: flex; gap: 36px; }
