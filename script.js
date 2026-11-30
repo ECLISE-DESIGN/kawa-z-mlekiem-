@@ -198,13 +198,20 @@
   const GAP = 0.15;       // połowa szerokości prześwitu (0.15 = 30% szerokości ekranu)
   const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 
+  // Na telefonie (wąski ekran) kwiaty są mniejsze i krótsze, żeby nie nachodziły na logo i na siebie.
+  // Na komputerze bez zmian (SCALE = 1).
+  let SCALE = 1;
+
   const makeSprig = (x, dpr, rng) => {
     const r = (a, b) => a + rng() * (b - a);
     const side = Math.abs(x / MW - 0.5) * 2;               // 0 = środek, 1 = brzeg
-    const maxLen = MH * (0.07 + 0.36 * smooth(GAP, 1, side));
-    const len = r(Math.max(maxLen * 0.5, 36), Math.max(maxLen, 50));
+    const maxLen = SCALE < 1
+      ? MH * (0.05 + 0.22 * smooth(GAP, 1, side))           // telefon: kończą się ok. na wysokości logo
+      : MH * (0.07 + 0.36 * smooth(GAP, 1, side));
+    const len = r(Math.max(maxLen * 0.5, 36 * SCALE), Math.max(maxLen, 50 * SCALE));
     return {
-      x, plant: KzmFlowers.hanging(len, Math.floor(rng() * 4294967296)), baked: null, dpr,
+      // roślina budowana w „pełnym” rozmiarze i rysowana pomniejszona o SCALE
+      x, plant: KzmFlowers.hanging(len / SCALE, Math.floor(rng() * 4294967296)), baked: null, dpr: dpr * SCALE,   // rozdzielczość odbitki = rozmiar na ekranie
       // wyraźniejsze bujanie; długie gałązki wolniej i delikatniej, krótkie żywiej
       amp: r(0.06, 0.1) * Math.min(1.3, Math.max(0.65, 130 / len)),
       freq: r(0.4, 0.6) * Math.min(1.25, Math.max(0.7, Math.sqrt(160 / len))),
@@ -220,7 +227,8 @@
     MW = meadow.clientWidth; MH = meadow.clientHeight;
     meadow.width = MW * dpr; meadow.height = MH * dpr;
     mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.round(Math.min(34, Math.max(12, MW / 40)));
+    SCALE = MW < 720 ? 0.6 : 1;
+    const count = Math.round(Math.min(34, Math.max(12, MW / (40 * SCALE))));
     sprigs = [];
     for (let i = 0; i < count; i++) {
       // każde miejsce ma własne ziarno, więc układ nie „przeskakuje”
@@ -230,7 +238,7 @@
       if (side < GAP) continue;                                    // prześwit nad logo
       if (rng() > 0.35 + 0.65 * smooth(GAP, 0.6, side)) continue;   // ku środkowi rzadziej
       sprigs.push(makeSprig(x, dpr, rng));
-      if (rng() < 0.2 + 0.45 * side) sprigs.push(makeSprig(x + (rng() - 0.5) * 36, dpr, rng));  // kępki
+      if (rng() < 0.2 + 0.45 * side) sprigs.push(makeSprig(x + (rng() - 0.5) * 36 * SCALE, dpr, rng));  // kępki
     }
     sprigs.sort((a, b) => b.len - a.len);   // dłuższe z tyłu
   };
@@ -258,6 +266,7 @@
     mctx.save();
     mctx.translate(sp.x, -2);
     mctx.rotate(-angle);
+    mctx.scale(SCALE, SCALE);
     if (p < 1) {
       sp.plant.plan.render(mctx, p);
     } else {
