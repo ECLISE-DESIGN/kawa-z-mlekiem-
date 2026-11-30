@@ -107,6 +107,41 @@
     });
   });
 
+  /* ---------- Galeria: powiększenie zdjęć ---------- */
+  const photos = [...document.querySelectorAll(".photo")];
+  const lb = document.querySelector(".lightbox");
+  if (photos.length && lb && typeof lb.showModal === "function") {
+    const lbImg = lb.querySelector(".lightbox-img");
+    const lbCount = lb.querySelector(".lb-count");
+    let current = 0;
+    const show = (i) => {
+      current = (i + photos.length) % photos.length;
+      const p = photos[current], img = p.querySelector("img");
+      lbImg.src = p.dataset.full; lbImg.alt = img.alt;
+      lbCount.textContent = `${current + 1} / ${photos.length}`;
+      // wczytaj z wyprzedzeniem następne zdjęcie
+      new Image().src = photos[(current + 1) % photos.length].dataset.full;
+    };
+    photos.forEach((p, i) => p.addEventListener("click", () => { show(i); lb.showModal(); }));
+    lb.querySelector(".lb-close").addEventListener("click", () => lb.close());
+    lb.querySelector(".lb-prev").addEventListener("click", () => show(current - 1));
+    lb.querySelector(".lb-next").addEventListener("click", () => show(current + 1));
+    lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });   // klik w tło
+    lb.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") show(current - 1);
+      if (e.key === "ArrowRight") show(current + 1);
+    });
+    lb.addEventListener("close", () => photos[current].focus());
+    // przesunięcie palcem na telefonie
+    let x0 = null;
+    lb.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener("touchend", (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 45) show(current + (dx < 0 ? 1 : -1));
+    });
+  }
+
   /* ---------- Aktywny link w nawigacji ---------- */
   const links = [...nav.querySelectorAll('a[href^="#"]')];
   if ("IntersectionObserver" in window) {
