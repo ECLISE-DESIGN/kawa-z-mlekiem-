@@ -123,6 +123,15 @@
       new Image().src = photos[(current + 1) % photos.length].dataset.full;
     };
     photos.forEach((p, i) => p.addEventListener("click", () => { show(i); lb.showModal(); }));
+
+    // album: otwieranie / zamykanie
+    const album = document.querySelector(".album-dialog");
+    if (album) {
+      const openAlbum = () => { album.showModal(); document.documentElement.classList.add("no-scroll"); album.scrollTop = 0; };
+      document.querySelectorAll(".album-stack, .album-open").forEach((b) => b.addEventListener("click", openAlbum));
+      album.querySelector(".album-close").addEventListener("click", () => album.close());
+      album.addEventListener("close", () => document.documentElement.classList.remove("no-scroll"));
+    }
     lb.querySelector(".lb-close").addEventListener("click", () => lb.close());
     lb.querySelector(".lb-prev").addEventListener("click", () => show(current - 1));
     lb.querySelector(".lb-next").addEventListener("click", () => show(current + 1));

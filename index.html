@@ -82,33 +82,16 @@
       <div class="container reveal">
         <div class="sprig" aria-hidden="true"></div>
         <h2>Galeria</h2>
-        <ul class="gallery">
-          <li>
-            <button class="photo" type="button" data-full="assets/gallery/koncert-1.webp" aria-label="Powiększ zdjęcie: Kawa z mlekiem na scenie — cały zespół z sekcją dętą i smyczkową podczas koncertu">
-              <img src="assets/gallery/koncert-1-sm.webp" alt="Kawa z mlekiem na scenie — cały zespół z sekcją dętą i smyczkową podczas koncertu" width="900" height="525" loading="lazy" decoding="async">
-            </button>
-          </li>
-          <li>
-            <button class="photo" type="button" data-full="assets/gallery/koncert-2.webp" aria-label="Powiększ zdjęcie: Zespół na scenie w smugach światła, zdjęcie czarno-białe">
-              <img src="assets/gallery/koncert-2-sm.webp" alt="Zespół na scenie w smugach światła, zdjęcie czarno-białe" width="900" height="511" loading="lazy" decoding="async">
-            </button>
-          </li>
-          <li>
-            <button class="photo" type="button" data-full="assets/gallery/koncert-3.webp" aria-label="Powiększ zdjęcie: Sekcja smyczkowa i gitara basowa w fioletowym świetle">
-              <img src="assets/gallery/koncert-3-sm.webp" alt="Sekcja smyczkowa i gitara basowa w fioletowym świetle" width="900" height="600" loading="lazy" decoding="async">
-            </button>
-          </li>
-          <li>
-            <button class="photo" type="button" data-full="assets/gallery/koncert-4.webp" aria-label="Powiększ zdjęcie: Wokalistka przy klawiszach w zielonym świetle">
-              <img src="assets/gallery/koncert-4-sm.webp" alt="Wokalistka przy klawiszach w zielonym świetle" width="900" height="600" loading="lazy" decoding="async">
-            </button>
-          </li>
-          <li>
-            <button class="photo" type="button" data-full="assets/gallery/koncert-5.webp" aria-label="Powiększ zdjęcie: Perkusista i wokalistka podczas koncertu">
-              <img src="assets/gallery/koncert-5-sm.webp" alt="Perkusista i wokalistka podczas koncertu" width="900" height="600" loading="lazy" decoding="async">
-            </button>
-          </li>
-        </ul>
+        <div class="album">
+          <button class="album-stack" type="button" aria-haspopup="dialog" aria-label="Otwórz album ze zdjęciami (8 zdjęć)">
+            <img class="back back-1" src="assets/gallery/koncert-2-sm.webp" alt="" width="900" height="511" loading="lazy">
+            <img class="back back-2" src="assets/gallery/koncert-7-sm.webp" alt="" width="900" height="600" loading="lazy">
+            <img class="cover" src="assets/gallery/koncert-1-sm.webp" alt="" width="900" height="525" loading="lazy">
+          </button>
+          <button class="album-open" type="button" aria-haspopup="dialog">
+            Otwórz album <span class="album-count">· 8 zdjęć</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -196,6 +179,58 @@
       </div>
     </section>
   </main>
+
+  <!-- Album: wszystkie zdjęcia -->
+  <dialog class="album-dialog" aria-labelledby="album-title">
+    <div class="album-head">
+      <h2 id="album-title">Galeria</h2>
+      <button class="album-close" type="button" aria-label="Zamknij album">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <ul class="gallery">
+        <li>
+          <button class="photo" type="button" data-full="assets/gallery/koncert-1.webp" aria-label="Powiększ zdjęcie: Kawa z mlekiem na scenie — cały zespół z sekcją dętą i smyczkową podczas koncertu">
+            <img src="assets/gallery/koncert-1-sm.webp" alt="Kawa z mlekiem na scenie — cały zespół z sekcją dętą i smyczkową podczas koncertu" width="900" height="525" loading="lazy" decoding="async">
+          </button>
+        </li>
+        <li>
+          <button class="photo" type="button" data-full="assets/gallery/koncert-7.webp" aria-label="Powiększ zdjęcie: Wokalistka z gitarą akustyczną w fioletowym świetle">
+            <img src="assets/gallery/koncert-7-sm.webp" alt="Wokalistka z gitarą akustyczną w fioletowym świetle" width="900" height="600" loading="lazy" decoding="async">
+          </button>
+        </li>
+        <li>
+          <button class="photo" type="button" data-full="assets/gallery/koncert-2.webp" aria-label="Powiększ zdjęcie: Zespół na scenie w smugach światła, zdjęcie czarno-białe">
+            <img src="assets/gallery/koncert-2-sm.webp" alt="Zespół na scenie w smugach światła, zdjęcie czarno-białe" width="900" height="511" loading="lazy" decoding="async">
+          </button>
+        </li>
+        <li>
+          <button class="photo" type="button" data-full="assets/gallery/koncert-3.webp" aria-label="Powiększ zdjęcie: Sekcja smyczkowa i gitara basowa w fioletowym świetle">
+            <img src="assets/gallery/koncert-3-sm.webp" alt="Sekcja smyczkowa i gitara basowa w fioletowym świetle" width="900" height="600" loading="lazy" decoding="async">
+          </button>
+        </li>
+        <li>
+          <button class="photo" type="button" data-full="assets/gallery/koncert-4.webp" aria-label="Powiększ zdjęcie: Wokalistka przy klawiszach w zielonym świetle">
+            <img src="assets/gallery/koncert-4-sm.webp" alt="Wokalistka przy klawiszach w zielonym świetle" width="900" height="600" loading="lazy" decoding="async">
+          </button>
+        </li>
+        <li>
+          <button class="photo" type="button" data-full="assets/gallery/koncert-6.webp" aria-label="Powiększ zdjęcie: Klawiszowiec przy instrumencie w niebieskim świetle">
+            <img src="assets/gallery/koncert-6-sm.webp" alt="Klawiszowiec przy instrumencie w niebieskim świetle" width="900" height="600" loading="lazy" decoding="async">
+          </button>
+        </li>
+        <li>
+          <button class="photo" type="button" data-full="assets/gallery/koncert-5.webp" aria-label="Powiększ zdjęcie: Perkusista i wokalistka podczas koncertu">
+            <img src="assets/gallery/koncert-5-sm.webp" alt="Perkusista i wokalistka podczas koncertu" width="900" height="600" loading="lazy" decoding="async">
+          </button>
+        </li>
+        <li>
+          <button class="photo" type="button" data-full="assets/gallery/koncert-8.webp" aria-label="Powiększ zdjęcie: Trębacz i saksofonista w zielonym świetle">
+            <img src="assets/gallery/koncert-8-sm.webp" alt="Trębacz i saksofonista w zielonym świetle" width="900" height="600" loading="lazy" decoding="async">
+          </button>
+        </li>
+    </ul>
+  </dialog>
 
   <!-- Powiększenie zdjęcia -->
   <dialog class="lightbox" aria-label="Podgląd zdjęcia">
