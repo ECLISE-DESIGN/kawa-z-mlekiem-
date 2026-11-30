@@ -89,12 +89,12 @@
     btn.addEventListener("click", () => {
       const ev = btn.closest(".event");
       const lines = [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kawa z mlekiem//Wydarzenia//PL", "CALSCALE:GREGORIAN",
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kawa z Mlekiem//Wydarzenia//PL", "CALSCALE:GREGORIAN",
         "BEGIN:VEVENT",
         "UID:" + ev.dataset.start + "-" + ev.dataset.title.replace(/\W+/g, "-").toLowerCase() + "@kawazmlekiem",
         "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""),
         "DTSTART;TZID=Europe/Warsaw:" + icsDate(ev.dataset.start),
-        "SUMMARY:" + icsText("Kawa z mlekiem – " + ev.dataset.title),
+        "SUMMARY:" + icsText("Kawa z Mlekiem – " + ev.dataset.title),
         "LOCATION:" + icsText(ev.dataset.place),
         "END:VEVENT", "END:VCALENDAR",
       ];

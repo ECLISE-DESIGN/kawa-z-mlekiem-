@@ -1,6 +1,6 @@
-# Kawa z mlekiem
+# Kawa z Mlekiem
 
-Strona zespołu „Kawa z mlekiem” — statyczny HTML/CSS/JS, bez zależności i bez budowania.
+Strona zespołu „Kawa z Mlekiem” — statyczny HTML/CSS/JS, bez zależności i bez budowania.
 Otwórz `index.html` w przeglądarce albo wrzuć folder na dowolny hosting.
 
 ## Struktura

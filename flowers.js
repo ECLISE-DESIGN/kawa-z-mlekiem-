@@ -1,5 +1,5 @@
 /*
- * Akwarelowe polne kwiaty w stylu logo „Kawa z mlekiem”.
+ * Akwarelowe polne kwiaty w stylu logo „Kawa z Mlekiem”.
  *
  * Każda roślina to „plan”: lista elementów (łodygi, listki, kwiaty) z własnym
  * momentem startu na osi czasu 0…1. render(ctx, p) rysuje roślinę w chwili p:
