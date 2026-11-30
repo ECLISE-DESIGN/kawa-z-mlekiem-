@@ -94,19 +94,28 @@
   const mctx = meadow.getContext("2d");
   let MW, MH, sprigs = [], pointer = { x: -9999, y: -9999 }, startTime = performance.now();
 
-  const makeSprig = (x, dpr) => {
+  /*
+   * Układ jest stały (losowanie z ustalonym ziarnem), więc przy każdym wejściu
+   * wygląda tak samo. Jak w logo: gęsto i długo przy bokach, ku środkowi
+   * coraz rzadziej i krócej, a nad środkiem logo zostaje prześwit.
+   */
+  const GAP = 0.15;       // połowa szerokości prześwitu (0.15 = 30% szerokości ekranu)
+  const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+
+  const makeSprig = (x, dpr, rng) => {
+    const r = (a, b) => a + rng() * (b - a);
     const side = Math.abs(x / MW - 0.5) * 2;               // 0 = środek, 1 = brzeg
-    const maxLen = MH * (0.1 + 0.32 * side);
-    const len = rand(Math.max(maxLen * 0.4, 40), Math.max(maxLen, 60));
+    const maxLen = MH * (0.07 + 0.36 * smooth(GAP, 1, side));
+    const len = r(Math.max(maxLen * 0.5, 36), Math.max(maxLen, 50));
     return {
-      x, plant: KzmFlowers.hanging(len), baked: null, dpr,
+      x, plant: KzmFlowers.hanging(len, Math.floor(rng() * 4294967296)), baked: null, dpr,
       // wyraźniejsze bujanie; długie gałązki wolniej i delikatniej, krótkie żywiej
-      amp: rand(0.06, 0.1) * Math.min(1.3, Math.max(0.65, 130 / len)),
-      freq: rand(0.4, 0.6) * Math.min(1.25, Math.max(0.7, Math.sqrt(160 / len))),
-      phase: rand(0, Math.PI * 2),
+      amp: r(0.06, 0.1) * Math.min(1.3, Math.max(0.65, 130 / len)),
+      freq: r(0.4, 0.6) * Math.min(1.25, Math.max(0.7, Math.sqrt(160 / len))),
+      phase: r(0, Math.PI * 2),
       // sprężyste wahnięcie przy „wyrastaniu”, które powoli wygasa
-      kick: rand(0.07, 0.13) * (Math.random() < 0.5 ? -1 : 1), kickFreq: rand(3.6, 4.8),
-      push: 0, delay: rand(0, 1.6), len,
+      kick: r(0.07, 0.13) * (rng() < 0.5 ? -1 : 1), kickFreq: r(3.6, 4.8),
+      push: 0, delay: r(0, 1.6), len,
     };
   };
 
@@ -118,11 +127,14 @@
     const count = Math.round(Math.min(34, Math.max(12, MW / 40)));
     sprigs = [];
     for (let i = 0; i < count; i++) {
-      const x = ((i + rand(0.15, 0.85)) / count) * MW;
+      // każde miejsce ma własne ziarno, więc układ nie „przeskakuje”
+      const rng = KzmFlowers.mulberry32(7919 * (i + 1));
+      const x = ((i + 0.15 + rng() * 0.7) / count) * MW;
       const side = Math.abs(x / MW - 0.5) * 2;
-      if (Math.random() > 0.3 + 0.7 * side) continue;   // gęściej przy bokach, jak łuk w logo
-      sprigs.push(makeSprig(x, dpr));
-      if (Math.random() < 0.25 + 0.4 * side) sprigs.push(makeSprig(x + rand(-18, 18), dpr));  // kępki
+      if (side < GAP) continue;                                    // prześwit nad logo
+      if (rng() > 0.35 + 0.65 * smooth(GAP, 0.6, side)) continue;   // ku środkowi rzadziej
+      sprigs.push(makeSprig(x, dpr, rng));
+      if (rng() < 0.2 + 0.45 * side) sprigs.push(makeSprig(x + (rng() - 0.5) * 36, dpr, rng));  // kępki
     }
     sprigs.sort((a, b) => b.len - a.len);   // dłuższe z tyłu
   };

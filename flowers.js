@@ -16,7 +16,7 @@ window.KzmFlowers = (() => {
   };
   let R = Math.random;
   const withSeed = (seed, fn) => { const prev = R; R = mulberry32(seed); try { fn(); } finally { R = prev; } };
-  const newSeed = () => Math.floor(Math.random() * 4294967296);
+  const newSeed = () => Math.floor(R() * 4294967296);
   const rand = (a, b) => a + R() * (b - a);
   const pick = (arr) => arr[Math.floor(R() * arr.length)];
   const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
@@ -282,7 +282,14 @@ window.KzmFlowers = (() => {
     return "grass";
   };
 
-  const hanging = (len, type = pickType()) => {
+  // seed: ta sama liczba = zawsze ta sama roślina
+  const hanging = (len, seed) => {
+    let out;
+    withSeed(seed ?? newSeed(), () => { out = buildHanging(len); });
+    return out;
+  };
+
+  const buildHanging = (len, type = pickType()) => {
     const pad = 48;
     const W = 2 * pad + 40, H = len + pad * 1.4;
     const plan = new Plan();
@@ -423,5 +430,5 @@ window.KzmFlowers = (() => {
     return { plan, origin: P[0] };
   };
 
-  return { hanging, branch };
+  return { hanging, branch, mulberry32 };
 })();
