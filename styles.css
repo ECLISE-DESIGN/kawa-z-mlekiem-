@@ -59,8 +59,7 @@ a { color: inherit; }
   border-bottom: 1px solid transparent;
 }
 .site-header.scrolled {
-  background: color-mix(in srgb, var(--paper) 82%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--paper);
   border-bottom-color: var(--line);
 }
 .header-inner { height: 68px; display: flex; align-items: center; justify-content: space-between; }
@@ -103,7 +102,18 @@ a { color: inherit; }
 }
 .nav a {
   position: relative; text-decoration: none; text-transform: uppercase;
-  letter-spacing: .22em; font-size: .78rem; padding: 6px 0;
+  letter-spacing: .22em; font-size: .78rem; padding: 6px 0; font-weight: 400;
+}
+/* Na desktopie menu leży na „matowym szkle”, żeby było czytelne na tle zwisających kwiatów */
+@media (min-width: 721px) {
+  .nav {
+    padding: 9px 26px; border-radius: 999px;
+    background: color-mix(in srgb, var(--paper) 72%, transparent);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+    transition: background .5s var(--ease), border-color .5s var(--ease);
+  }
+  .site-header.scrolled .nav { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 .nav a::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
