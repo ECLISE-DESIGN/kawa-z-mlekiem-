@@ -50,7 +50,7 @@ a { color: inherit; }
 
 /* Pyłek i zwisające kwiaty */
 #pollen { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
-#meadow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+#meadow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; filter: blur(.3px); /* miękkość akwareli */ }
 
 /* Nagłówek */
 .site-header {
@@ -165,19 +165,17 @@ h2 {
   margin: 0; font: italic 300 1.25rem/1.6 var(--font-serif); color: var(--ink-soft);
 }
 
-/* Gałązka nad nagłówkiem — rysuje się przy przewinięciu */
-.sprig { width: 120px; height: 64px; margin: 0 auto 28px; }
-.sprig svg { width: 100%; height: 100%; overflow: visible; }
-.sprig .stem { fill: none; stroke: var(--ink); stroke-width: .8; stroke-linecap: round; }
-.sprig .leaf { fill: var(--sage); opacity: 0; }
-.sprig .bloom { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.4); }
-.sprig .stem { stroke-dasharray: 200; stroke-dashoffset: 200; }
+/* Gałązka nad nagłówkiem — rysuje się przy przewinięciu (canvas, flowers.js) */
+.sprig { width: 150px; height: 84px; margin: 0 auto 22px; }
+.sprig canvas { width: 100%; height: 100%; display: block; filter: blur(.2px); }
+.sprig canvas.swaying { animation: branch-sway 7s ease-in-out infinite; }
+@keyframes branch-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-2.2deg); }
+}
 
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity 1.2s var(--ease), transform 1.2s var(--ease); }
 .reveal.visible { opacity: 1; transform: none; }
-.reveal.visible .sprig .stem { transition: stroke-dashoffset 2s var(--ease) .2s; stroke-dashoffset: 0; }
-.reveal.visible .sprig .leaf { transition: opacity 1s ease 1.2s; opacity: .75; }
-.reveal.visible .sprig .bloom { transition: opacity 1s ease 1.6s, transform 1.4s var(--ease) 1.6s; opacity: .9; transform: none; }
 
 /* Galeria — puste ramki w kształcie łuku */
 .gallery {

@@ -21,48 +21,56 @@
   nav.addEventListener("click", (e) => { if (e.target.closest("a")) setNav(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") setNav(false); });
 
-  /* ---------- Gałązki nad nagłówkami ---------- */
-  const blooms = [
-    ["var(--rose)", "var(--rose-soft)"],
-    ["var(--lavender)", "var(--rose-soft)"],
-    ["var(--mustard)", "var(--rose-soft)"],
-    ["var(--rose)", "var(--mustard)"],
-  ];
-  const flower = (x, y, r, petal, center) => {
-    let p = "";
-    for (let i = 0; i < 5; i++) {
-      const a = (i * 72 * Math.PI) / 180;
-      const cx = x + Math.cos(a) * r, cy = y + Math.sin(a) * r;
-      p += `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${r}" ry="${(r * 0.62).toFixed(1)}" transform="rotate(${i * 72} ${cx.toFixed(1)} ${cy.toFixed(1)})" fill="${petal}"/>`;
-    }
-    return `<g class="bloom">${p}<circle cx="${x}" cy="${y}" r="${(r * 0.45).toFixed(1)}" fill="${center}"/></g>`;
-  };
-  document.querySelectorAll(".sprig").forEach((el, i) => {
-    const [petal, center] = blooms[i % blooms.length];
-    const flip = i % 2 ? -1 : 1;
-    el.innerHTML = `
-      <svg viewBox="0 0 120 64" style="transform:scaleX(${flip})">
-        <path class="stem" d="M10 60 C 35 52, 55 40, 72 22 S 98 6, 108 8"/>
-        <path class="stem" d="M48 44 C 52 32, 50 24, 44 16"/>
-        <path class="leaf" d="M30 53 c-6-8-2-14 6-14 c0 8-2 12-6 14z"/>
-        <path class="leaf" d="M62 33 c4-9 12-10 16-6 c-6 6-10 7-16 6z"/>
-        <path class="leaf" d="M86 13 c-2-8 4-12 10-10 c-2 6-5 9-10 10z"/>
-        ${flower(108, 8, 4.2, petal, center)}
-        ${flower(44, 15, 3.2, "var(--rose-soft)", "var(--mustard)")}
-      </svg>`;
+  /* ---------- Gałązki nad nagłówkami (ten sam styl co kwiaty z logo) ---------- */
+  const BW = 150, BH = 84;
+  const branches = [...document.querySelectorAll(".sprig")].map((el, i) => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cv = document.createElement("canvas");
+    cv.width = BW * dpr; cv.height = BH * dpr;
+    el.appendChild(cv);
+    const ctx = cv.getContext("2d");
+    const { plan, origin } = KzmFlowers.branch(i, BW, BH);
+    // kołysanie wokół nasady łodygi
+    cv.style.transformOrigin = `${(origin.x / BW) * 100}% ${(origin.y / BH) * 100}%`;
+    const draw = (p) => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      plan.render(ctx, p);
+    };
+    return { el, cv, draw, started: false };
   });
+
+  const playBranch = (b) => {
+    if (b.started) return;
+    b.started = true;
+    if (reduceMotion) { b.draw(1); return; }
+    const DUR = 2600, t0 = performance.now() + 250;
+    const step = (now) => {
+      const p = Math.max(0, (now - t0) / DUR);
+      b.draw(Math.min(p, 1));
+      if (p < 1) requestAnimationFrame(step);
+      else b.cv.classList.add("swaying");
+    };
+    requestAnimationFrame(step);
+  };
 
   /* ---------- Pojawianie się sekcji ---------- */
   const reveals = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window && !reduceMotion) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
-        if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); }
+        if (!en.isIntersecting) return;
+        en.target.classList.add("visible");
+        io.unobserve(en.target);
+        const b = branches.find((x) => en.target.contains(x.el));
+        if (b) playBranch(b);
       });
     }, { threshold: 0.25 });
     reveals.forEach((el) => io.observe(el));
   } else {
     reveals.forEach((el) => el.classList.add("visible"));
+    branches.forEach(playBranch);
   }
 
   /* ---------- Aktywny link w nawigacji ---------- */
@@ -80,7 +88,7 @@
   /* ---------- Zwisające polne kwiaty (styl logo, rysunek w flowers.js) ---------- */
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const ease = (x) => 1 - Math.pow(1 - Math.min(Math.max(x, 0), 1), 3);
+  const GROW = 3.4;   // sekundy: łodyga → listki → kwiat
 
   const meadow = document.getElementById("meadow");
   const mctx = meadow.getContext("2d");
@@ -91,9 +99,11 @@
     const maxLen = MH * (0.1 + 0.32 * side);
     const len = rand(Math.max(maxLen * 0.4, 40), Math.max(maxLen, 60));
     return {
-      x, sprite: KzmFlowers.create(len, dpr),
+      x, plant: KzmFlowers.hanging(len), baked: null, dpr,
       amp: rand(0.025, 0.055), freq: rand(0.3, 0.6), phase: rand(0, Math.PI * 2),
-      push: 0, delay: rand(0, 1.4), len,
+      // sprężyste wahnięcie przy „wyrastaniu”, które powoli wygasa
+      kick: rand(0.07, 0.13) * (Math.random() < 0.5 ? -1 : 1), kickFreq: rand(3.6, 4.8),
+      push: 0, delay: rand(0, 1.6), len,
     };
   };
 
@@ -114,18 +124,34 @@
     sprigs.sort((a, b) => b.len - a.len);   // dłuższe z tyłu
   };
 
+  // Gotową roślinę rysujemy raz do osobnego płótna — dalej tylko się kołysze
+  const bake = (sp) => {
+    const { plan, w, h, ax } = sp.plant;
+    const cv = document.createElement("canvas");
+    cv.width = Math.ceil(w * sp.dpr); cv.height = Math.ceil(h * sp.dpr);
+    const c = cv.getContext("2d");
+    c.scale(sp.dpr, sp.dpr); c.translate(ax, 0);
+    plan.render(c, 1);
+    sp.baked = cv;
+  };
+
   const drawSprig = (sp, t) => {
-    const grow = reduceMotion ? 1 : ease((t - sp.delay) / 2.8);
-    if (grow <= 0) return;
+    const age = t - sp.delay;
+    const p = reduceMotion ? 1 : age / GROW;
+    if (p <= 0) return;
     const gust = Math.sin(t * 0.23 + sp.x * 0.004) * Math.sin(t * 0.11) * 0.035;
-    const angle = reduceMotion ? 0 : Math.sin(t * sp.freq + sp.phase) * sp.amp + gust + sp.push;
-    const { canvas, w, h, ax } = sp.sprite;
-    const visible = h * grow;                  // gałązka „wyrasta” w dół
+    const settle = Math.exp(-age * 1.1) * Math.sin(age * sp.kickFreq) * sp.kick;
+    const angle = reduceMotion ? 0 : Math.sin(t * sp.freq + sp.phase) * sp.amp * Math.min(1, age / 2) + gust + settle + sp.push;
     mctx.save();
     mctx.translate(sp.x, -2);
     mctx.rotate(-angle);
-    mctx.globalAlpha = Math.min(1, grow * 1.6);
-    mctx.drawImage(canvas, 0, 0, canvas.width, canvas.height * grow, -ax, 0, w, visible);
+    if (p < 1) {
+      sp.plant.plan.render(mctx, p);
+    } else {
+      if (!sp.baked) bake(sp);
+      const { w, h, ax } = sp.plant;
+      mctx.drawImage(sp.baked, -ax, 0, w, h);
+    }
     mctx.restore();
   };
 

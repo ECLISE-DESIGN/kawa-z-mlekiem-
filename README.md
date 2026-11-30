@@ -6,8 +6,8 @@ Otwórz `index.html` w przeglądarce albo wrzuć folder na dowolny hosting.
 ## Struktura
 - `index.html` — sekcje: Start (logo), O nas, Galeria, Wydarzenia, Kontakt. Treści to na razie zaślepki.
 - `styles.css` — kolory wzięte z logo (papier, pudrowy róż, szałwia, musztarda, lawenda), cienka kreska.
-- `flowers.js` — rysunek akwarelowych polnych kwiatów w stylu logo (kosmosy, margerytki, bławatki, trawy, kłosy).
-- `script.js` — kołysanie zwisających kwiatów, unoszący się pyłek, rysujące się gałązki, pojawianie się sekcji, menu mobilne.
+- `flowers.js` — akwarelowe polne kwiaty w stylu logo (kosmosy, margerytki, bławatki, trawy, kłosy). Każda roślina „rośnie”: łodyga się rysuje, potem sprężyście rozwijają się listki i kwiaty.
+- `script.js` — wejście i kołysanie zwisających kwiatów, gałązki nad nagłówkami sekcji, unoszący się pyłek, pojawianie się sekcji, menu mobilne.
 - `assets/` — logo i favicon.
 
 Animacje wyłączają się, gdy system ma włączone „ogranicz ruch”.
