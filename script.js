@@ -77,12 +77,7 @@
     document.querySelectorAll("main section[id]").forEach((s) => spy.observe(s));
   }
 
-  /* ---------- Zwisające polne kwiaty (jak w logo) ---------- */
-  const palette = {
-    ink: ["rgba(45, 42, 40, .32)", "rgba(110, 125, 95, .5)", "rgba(80, 90, 70, .38)"],
-    leaf: ["#9aa88a", "#8c9c7c", "#b4bfa5", "#a3a98a"],
-    bloom: ["#e2a7a8", "#d99a9c", "#efc9c3", "#e5c56a", "#b0abd6", "#c98f8a"],
-  };
+  /* ---------- Zwisające polne kwiaty (styl logo, rysunek w flowers.js) ---------- */
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const ease = (x) => 1 - Math.pow(1 - Math.min(Math.max(x, 0), 1), 3);
@@ -91,33 +86,14 @@
   const mctx = meadow.getContext("2d");
   let MW, MH, sprigs = [], pointer = { x: -9999, y: -9999 }, startTime = performance.now();
 
-  // Jedna gałązka: łodyga zwisająca od górnej krawędzi, liście, kwiatki / pąki
-  const makeSprig = (x) => {
-    const sideFactor = Math.abs(x / MW - 0.5) * 2;          // 0 = środek, 1 = brzeg
-    const maxLen = MH * (0.13 + 0.3 * sideFactor);
-    const len = rand(maxLen * 0.45, maxLen);
-    const kind = pick(["flower", "flower", "bells", "buds"]);
-    const leaves = [];
-    const nLeaves = Math.floor(rand(2, 6));
-    for (let i = 0; i < nLeaves; i++) {
-      leaves.push({ at: rand(0.15, 0.85), side: Math.random() < 0.5 ? -1 : 1, size: rand(5, 11), color: pick(palette.leaf), tilt: rand(0.4, 1.1) });
-    }
-    const bells = [];
-    if (kind === "bells") for (let i = 0; i < 4; i++) bells.push({ at: 0.62 + i * 0.1, side: i % 2 ? -1 : 1 });
+  const makeSprig = (x, dpr) => {
+    const side = Math.abs(x / MW - 0.5) * 2;               // 0 = środek, 1 = brzeg
+    const maxLen = MH * (0.1 + 0.32 * side);
+    const len = rand(Math.max(maxLen * 0.4, 40), Math.max(maxLen, 60));
     return {
-      x, len, kind, leaves, bells,
-      curl: rand(-0.25, 0.25),                         // naturalne wygięcie
-      amp: rand(0.035, 0.08),                          // amplituda kołysania (rad)
-      freq: rand(0.35, 0.7),
-      phase: rand(0, Math.PI * 2),
-      push: 0,                                         // odchylenie od kursora
-      size: rand(5, 9),
-      color: pick(palette.bloom),
-      center: pick(["#e5c56a", "#c98f8a", "#f3e3cc"]),
-      delay: rand(0, 1.4),
-      width: rand(0.5, 0.9),
-      stroke: pick(palette.ink),
-      wave: rand(-6, 6),
+      x, sprite: KzmFlowers.create(len, dpr),
+      amp: rand(0.025, 0.055), freq: rand(0.3, 0.6), phase: rand(0, Math.PI * 2),
+      push: 0, delay: rand(0, 1.4), len,
     };
   };
 
@@ -126,90 +102,31 @@
     MW = meadow.clientWidth; MH = meadow.clientHeight;
     meadow.width = MW * dpr; meadow.height = MH * dpr;
     mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.round(Math.min(22, Math.max(8, MW / 62)));
+    const count = Math.round(Math.min(34, Math.max(12, MW / 40)));
     sprigs = [];
     for (let i = 0; i < count; i++) {
       const x = ((i + rand(0.15, 0.85)) / count) * MW;
-      sprigs.push(makeSprig(x));
-      if (Math.random() < 0.3) sprigs.push(makeSprig(x + rand(-14, 14)));  // kępki
+      const side = Math.abs(x / MW - 0.5) * 2;
+      if (Math.random() > 0.3 + 0.7 * side) continue;   // gęściej przy bokach, jak łuk w logo
+      sprigs.push(makeSprig(x, dpr));
+      if (Math.random() < 0.25 + 0.4 * side) sprigs.push(makeSprig(x + rand(-18, 18), dpr));  // kępki
     }
-    sprigs.sort((a, b) => b.len - a.len);
-  };
-
-  // Punkt na łodydze dla parametru s (0 = góra, 1 = koniec)
-  const stemPoint = (sp, s, angle, grow) => {
-    const L = sp.len * grow;
-    const bend = angle * s * s + sp.curl * s * s * 0.5;
-    return { x: sp.x + Math.sin(bend) * L * s + Math.sin(s * Math.PI) * sp.wave * grow, y: -4 + Math.cos(bend) * L * s };
-  };
-
-  const softBlob = (x, y, rx, ry, rot, color, alpha) => {
-    mctx.save();
-    mctx.translate(x, y); mctx.rotate(rot);
-    mctx.globalAlpha = alpha;
-    mctx.fillStyle = color;
-    mctx.beginPath(); mctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); mctx.fill();
-    mctx.restore();
-  };
-
-  const drawFlower = (x, y, r, sp, rot) => {
-    for (let i = 0; i < 5; i++) {
-      const a = rot + (i * Math.PI * 2) / 5;
-      // dwie nakładające się warstwy = efekt akwareli
-      softBlob(x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8, r * 0.85, r * 0.5, a, sp.color, 0.32);
-      softBlob(x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7, r * 0.55, r * 0.32, a, sp.color, 0.4);
-    }
-    softBlob(x, y, r * 0.3, r * 0.3, 0, sp.center, 0.85);
+    sprigs.sort((a, b) => b.len - a.len);   // dłuższe z tyłu
   };
 
   const drawSprig = (sp, t) => {
-    const grow = reduceMotion ? 1 : ease((t - sp.delay) / 2.6);
+    const grow = reduceMotion ? 1 : ease((t - sp.delay) / 2.8);
     if (grow <= 0) return;
-    // wiatr: łagodne kołysanie + rzadkie powiewy
-    const gust = Math.sin(t * 0.23 + sp.x * 0.004) * Math.sin(t * 0.11) * 0.05;
-    const angle = reduceMotion ? sp.curl * 0.3 : Math.sin(t * sp.freq + sp.phase) * sp.amp + gust + sp.push;
-
-    // łodyga
-    mctx.globalAlpha = 1;
-    mctx.strokeStyle = sp.stroke;
-    mctx.lineWidth = sp.width;
-    mctx.lineCap = "round";
-    mctx.beginPath();
-    for (let i = 0; i <= 14; i++) {
-      const p = stemPoint(sp, i / 14, angle, grow);
-      i ? mctx.lineTo(p.x, p.y) : mctx.moveTo(p.x, p.y);
-    }
-    mctx.stroke();
-
-    // liście
-    for (const lf of sp.leaves) {
-      const p = stemPoint(sp, lf.at, angle, grow);
-      const q = stemPoint(sp, Math.min(lf.at + 0.02, 1), angle, grow);
-      const dir = Math.atan2(q.y - p.y, q.x - p.x);
-      const a = dir + lf.side * lf.tilt;
-      const s = lf.size * grow;
-      softBlob(p.x + Math.cos(a) * s * 0.6, p.y + Math.sin(a) * s * 0.6, s * 0.75, s * 0.25, a, lf.color, 0.6);
-    }
-
-    if (grow < 0.6) return;
-    const bloomIn = ease((grow - 0.6) / 0.4);
-    const tip = stemPoint(sp, 1, angle, grow);
-
-    if (sp.kind === "flower") {
-      drawFlower(tip.x, tip.y + sp.size * 0.4, sp.size * bloomIn, sp, t * 0.05 + sp.phase);
-    } else if (sp.kind === "bells") {
-      for (const b of sp.bells) {
-        const p = stemPoint(sp, b.at, angle, grow);
-        softBlob(p.x + b.side * 3.5, p.y + 2, 2.6 * bloomIn, 3.8 * bloomIn, b.side * 0.4, sp.color, 0.55);
-      }
-      softBlob(tip.x, tip.y + 2, 2.8 * bloomIn, 4 * bloomIn, 0, sp.color, 0.6);
-    } else {
-      // pąki / drobne kwiatuszki jak krwawnik
-      for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * Math.PI * 2 + sp.phase;
-        softBlob(tip.x + Math.cos(a) * 4, tip.y + 3 + Math.sin(a) * 3, 2.2 * bloomIn, 2.2 * bloomIn, 0, sp.color, 0.55);
-      }
-    }
+    const gust = Math.sin(t * 0.23 + sp.x * 0.004) * Math.sin(t * 0.11) * 0.035;
+    const angle = reduceMotion ? 0 : Math.sin(t * sp.freq + sp.phase) * sp.amp + gust + sp.push;
+    const { canvas, w, h, ax } = sp.sprite;
+    const visible = h * grow;                  // gałązka „wyrasta” w dół
+    mctx.save();
+    mctx.translate(sp.x, -2);
+    mctx.rotate(-angle);
+    mctx.globalAlpha = Math.min(1, grow * 1.6);
+    mctx.drawImage(canvas, 0, 0, canvas.width, canvas.height * grow, -ax, 0, w, visible);
+    mctx.restore();
   };
 
   // Pyłek unoszący się nad całą stroną
@@ -241,10 +158,9 @@
     if (heroVisible) {
       // kursor delikatnie odchyla pobliskie gałązki
       for (const sp of sprigs) {
-        const tip = stemPoint(sp, 1, 0, 1);
-        const dx = tip.x - pointer.x, dy = (tip.y * 0.6) - pointer.y;
-        const d = Math.hypot(dx, dy);
-        const target = d < 90 ? (dx > 0 ? 1 : -1) * (1 - d / 90) * 0.25 : 0;
+        const dx = sp.x - pointer.x, dy = sp.len * 0.8 - pointer.y;
+        const d = Math.hypot(dx, dy * 0.5);
+        const target = d < 110 ? (dx > 0 ? -1 : 1) * (1 - d / 110) * 0.12 : 0;
         sp.push += (target - sp.push) * Math.min(dt * 3, 1);
       }
       mctx.clearRect(0, 0, MW, MH);
@@ -267,8 +183,9 @@
   layout();
   if (reduceMotion) {
     // bez ruchu: rysujemy gałązki raz, statycznie
-    sprigs.forEach((sp) => drawSprig(sp, 0));
-    window.addEventListener("resize", () => { layout(); mctx.clearRect(0, 0, MW, MH); sprigs.forEach((sp) => drawSprig(sp, 0)); });
+    const still = () => { mctx.clearRect(0, 0, MW, MH); sprigs.forEach((sp) => drawSprig(sp, 0)); };
+    still();
+    window.addEventListener("resize", () => { layout(); still(); });
     return;
   }
   layoutPollen();
