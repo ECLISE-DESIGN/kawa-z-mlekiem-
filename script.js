@@ -73,6 +73,40 @@
     branches.forEach(playBranch);
   }
 
+  /* ---------- Wydarzenia: ukrywanie minionych + „Dodaj do kalendarza” ---------- */
+  const events = [...document.querySelectorAll(".event")];
+  const now = new Date();
+  events.forEach((ev) => {
+    const start = new Date(ev.dataset.start);           // czas lokalny odwiedzającego ≈ czas polski
+    const endOfDay = new Date(start); endOfDay.setHours(23, 59, 59);
+    if (endOfDay < now) ev.hidden = true;
+  });
+  if (events.length && events.every((ev) => ev.hidden)) document.querySelector(".events-empty").hidden = false;
+
+  const icsDate = (iso) => iso.replace(/[-:]/g, "") + "00";   // 2027-01-16T17:00 -> 20270116T170000
+  const icsText = (t) => t.replace(/[\\,;]/g, (m) => "\\" + m);
+  document.querySelectorAll(".event-cal").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const ev = btn.closest(".event");
+      const lines = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kawa z mlekiem//Wydarzenia//PL", "CALSCALE:GREGORIAN",
+        "BEGIN:VEVENT",
+        "UID:" + ev.dataset.start + "-" + ev.dataset.title.replace(/\W+/g, "-").toLowerCase() + "@kawazmlekiem",
+        "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""),
+        "DTSTART;TZID=Europe/Warsaw:" + icsDate(ev.dataset.start),
+        "SUMMARY:" + icsText("Kawa z mlekiem – " + ev.dataset.title),
+        "LOCATION:" + icsText(ev.dataset.place),
+        "END:VEVENT", "END:VCALENDAR",
+      ];
+      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "kawa-z-mlekiem-" + ev.dataset.start.slice(0, 10) + ".ics";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  });
+
   /* ---------- Aktywny link w nawigacji ---------- */
   const links = [...nav.querySelectorAll('a[href^="#"]')];
   if ("IntersectionObserver" in window) {

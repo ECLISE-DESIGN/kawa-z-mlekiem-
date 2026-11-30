@@ -244,6 +244,39 @@ h2 {
 /* każde zdanie łamie się jako całość */
 .about .about-lead span { display: inline-block; }
 
+/* Wydarzenia */
+.events { list-style: none; padding: 0; margin: 8px auto 0; max-width: 640px; display: grid; gap: 14px; }
+.event {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px;
+  padding: 22px 26px; border-radius: 22px; text-align: left;
+  background: color-mix(in srgb, var(--paper-light) 65%, transparent);
+  border: 1px solid var(--line);
+}
+.event[hidden] { display: none; }
+.event-date {
+  width: 76px; height: 76px; border-radius: 50%; flex: none; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 1px solid var(--ink);
+}
+.event-date::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid var(--line); }
+.event-day { font: 400 1.75rem/1 var(--font-serif); }
+.event-month { font: 400 .6rem/1.4 var(--font-sans); text-transform: uppercase; letter-spacing: .16em; color: var(--ink-soft); margin-top: 3px; }
+.event-title { margin: 0 0 6px; font: italic 400 1.35rem/1.25 var(--font-serif); }
+.event-meta { margin: 0; font-size: .92rem; line-height: 1.6; color: var(--ink-soft); }
+.event-cal {
+  font: 400 .68rem/1 var(--font-sans); text-transform: uppercase; letter-spacing: .18em;
+  padding: 11px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  background: transparent; color: var(--ink); border: 1px solid var(--ink);
+  transition: background .35s var(--ease), color .35s var(--ease);
+}
+.event-cal:hover, .event-cal:focus-visible { background: var(--ink); color: var(--paper-light); }
+@media (max-width: 600px) {
+  .event { grid-template-columns: auto 1fr; gap: 18px; padding: 20px; }
+  .event-cal { grid-column: 1 / -1; justify-self: stretch; }
+  .event-date { width: 66px; height: 66px; }
+  .event-day { font-size: 1.5rem; }
+}
+
 /* Kontakt */
 .contact {
   list-style: none; padding: 0; margin: 8px auto 0; max-width: 1040px;
