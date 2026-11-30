@@ -131,8 +131,23 @@ a { color: inherit; }
 .rings circle:nth-child(2) { stroke-width: .5; animation-delay: .4s; }
 
 .hero-tagline {
-  margin: 40px 0 0; font: italic 300 1.35rem/1.4 var(--font-serif); color: var(--ink-soft);
-  letter-spacing: .04em; opacity: 0; animation: fade-up 1.6s var(--ease) 2s forwards;
+  margin: 40px 0 0; max-width: 34rem; text-align: center; color: var(--ink-soft);
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.tagline-quote {
+  font: italic 300 clamp(1.25rem, 2.6vw, 1.6rem)/1.35 var(--font-serif); color: var(--ink);
+  letter-spacing: .02em; text-wrap: balance;
+  opacity: 0; animation: fade-up 1.6s var(--ease) 2s forwards;
+}
+.tagline-names {
+  display: inline-flex; align-items: center; gap: 12px;
+  font: 300 .78rem/1.6 var(--font-sans); text-transform: uppercase; letter-spacing: .24em;
+  opacity: 0; animation: fade-up 1.6s var(--ease) 2.5s forwards;
+}
+.tagline-names .dash { width: 28px; height: 1px; background: var(--line); flex: none; }
+@media (max-width: 420px) {
+  .tagline-names { letter-spacing: .16em; font-size: .72rem; }
+  .tagline-names .dash { display: none; }
 }
 
 .scroll-hint {
